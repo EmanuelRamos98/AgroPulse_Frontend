@@ -1,4 +1,6 @@
 import { createContext, useContext, useState } from "react";
+import { clearLotsCache } from "../hooks/useLots";
+import { clearAllDashboardCache } from "../hooks/useDashboard";
 
 const AuthContext = createContext(null)
 
@@ -15,13 +17,15 @@ export const AuthProvider = ({ children }) => {
             fullName: authResponse.fullName,
             email: authResponse.email
         }
-        localStorage.setItem('agropluse_user', JSON.stringify(userData))
+        localStorage.setItem('agropulse_user', JSON.stringify(userData))
         setUser(userData)
     }
 
     const logout = () => {
         localStorage.removeItem('agropulse_token')
         localStorage.removeItem('agropulse_user')
+        clearLotsCache()
+        clearAllDashboardCache()
         setUser(null)
     }
 

@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from "react"
 import { rainService } from "../api/rainService"
+import { useToast } from "../context/ToasContext";
+
+const INITIAL_FORM = () => ({
+    recordDate: new Date().toISOString().split('T')[0],
+    millimeters: '',
+    notes: '',
+});
 
 const RainLedger = ({ lotId }) => {
+    const toast = useToast()
     const [loading, setLoading] = useState(true)
     const [errorMsg, setErrorMsg] = useState('')
 
@@ -17,11 +25,7 @@ const RainLedger = ({ lotId }) => {
         records: [],
     })
 
-    const [formData, setFormData] = useState({
-        recordDate: new Date().toISOString().split('T')[0],
-        millimeters: '',
-        notes: ''
-    })
+    const [formData, setFormData] = useState(INITIAL_FORM)
 
     const fetchRainSummary = useCallback(async () => {
         if (!lotId) return
@@ -57,7 +61,7 @@ const RainLedger = ({ lotId }) => {
             setModalError('Seleccioná la fecha del evento.')
             return
         }
-        if (Number.isNaN(mm) || mm <= 0) {
+        if (Number.isNaN(mm) || mm < 0) {
             setModalError('Ingresá una cantidad válida mayor a 0 mm.')
             return
         }
@@ -70,16 +74,14 @@ const RainLedger = ({ lotId }) => {
                 notes: formData.notes.trim() || null,
             })
 
-            setFormData({
-                recordDate: new Date().toISOString().split('T')[0],
-                millimeters: '',
-                notes: '',
-            })
-
+            setFormData(INITIAL_FORM)
             setIsModalOpen(false)
+            toast.success(`Lluvia registrada (${mm.toFixed(1)} mm).`)
             await fetchRainSummary()
-        } catch (error) {
-            setModalError(err?.message || 'Error al guardar el registro manual.')
+        } catch (err) {
+            const msg = err?.message || 'Error al guardar el registro manual.';
+            setModalError(msg);
+            toast.error(msg);
         } finally {
             setSubmitting(false)
         }
@@ -90,16 +92,23 @@ const RainLedger = ({ lotId }) => {
         setErrorMsg('')
         try {
             await rainService.deleteRecord(lotId, recordId)
+            setSummary((prev) => ({
+                ...prev,
+                records: prev.records.filter((r) => r.id !== recordId),
+            }))
+            toast.info('Registro de lluvia eliminado.')
             await fetchRainSummary()
-        } catch (error) {
-            setErrorMsg(err?.message || 'No se pudo eliminar el registro.')
+        } catch (err) {
+            const msg = err?.message || 'Error al guardar el registro manual.';
+            setModalError(msg);
+            toast.error(msg);
         } finally {
             setDeletingId(null)
         }
     }
 
     const isManualRecord = (rec) => {
-        if (rec.source === 1 || rec.source === 'Manual') return true
+        if (rec.source === 2 || rec.source === 'Manual') return true
         const label = String(rec.sourceName || '').toLowerCase()
         return label.includes('manual') || label.includes('pluviómetro') || label.includes('pluviometro')
     }
@@ -227,7 +236,10 @@ const RainLedger = ({ lotId }) => {
                                                     {deletingId === rec.id ? 'Eliminando...' : 'Eliminar'}
                                                 </button>
                                             ) : (
-                                                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                                                <span
+                                                    style={{ fontSize: '0.78rem', color: 'var(--text-muted)', cursor: 'help' }}
+                                                    title="Dato satelital de respaldo. Para corregirlo, registrá una medición manual para esa misma fecha."
+                                                >
                                                     Automático
                                                 </span>
                                             )}
@@ -298,9 +310,9 @@ const RainLedger = ({ lotId }) => {
                                     type="number"
                                     id="rain-mm"
                                     step="0.5"
-                                    min="0.5"
+                                    min="0"
                                     max="500"
-                                    placeholder="Ej. 24.5"
+                                    placeholder="Ej. 24.5 (o 0 si no llovió en el lote)"
                                     value={formData.millimeters}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, millimeters: e.target.value }))}
                                     required

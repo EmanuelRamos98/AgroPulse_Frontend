@@ -83,7 +83,7 @@ const WaterBalanceChart = ({ soil = {}, dailyForecast = [] }) => {
     const temp6cm = Number(soil?.currentSoilTemp6cm ?? 0);
     const moisturePct = Number(soil?.currentSoilMoisture ?? 0);
     const isReady = Boolean(soil?.isSoilReadyForSowing);
-    const floorStatus = isReady ? 'Apto para Siembra' : 'No Apto / Precaución';
+    const floorStatus = isReady ? 'Condición Óptima' : 'Precaución / No Apto';
     const floorDetail = soil?.soilAdvice || 'Evaluación edáfica superficial (0–6 cm)';
 
     const chartData = useMemo(() => {
@@ -203,7 +203,7 @@ const WaterBalanceChart = ({ soil = {}, dailyForecast = [] }) => {
                 </div>
 
                 <div className="kpi-card">
-                    <span className="kpi-label">🚜 Estado de Piso para Siembra</span>
+                    <span className="kpi-label">🚜 Estado del Piso / Suelo</span>
                     <span
                         className="kpi-value"
                         style={{

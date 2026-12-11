@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { lotService } from "../api/lotService"
 import { rainService } from "../api/rainService"
+import { clearLotsCache } from "./useLots";
 
 const DASHBOARD_CACHE_PREFIX = 'agropulse_dashboard_';
 const CACHE_TTL_MS = 15 * 60 * 1000;
@@ -105,6 +106,12 @@ const useDashboard = (lotId) => {
         fetchAll()
     }, [fetchAll])
 
+    const updateLot = async (payload) => {
+        await lotService.update(lotId, { id: Number(lotId), ...payload });
+        clearLotsCache();
+        await fetchAll(true)
+    }
+
     const addRainRecord = async (recordPayload) => {
         await lotService.create(lotId, recordPayload)
         await fetchAll(true)
@@ -118,7 +125,8 @@ const useDashboard = (lotId) => {
         isOfflineData,
         lastSyncedAt,
         refreshAll: () => fetchAll(true),
-        addRainRecord
+        addRainRecord,
+        updateLot
     }
 }
 

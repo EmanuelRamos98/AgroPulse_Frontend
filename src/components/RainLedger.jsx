@@ -8,7 +8,7 @@ const INITIAL_FORM = () => ({
     notes: '',
 });
 
-const RainLedger = ({ lotId }) => {
+const RainLedger = ({ lotId, onRainUpdate }) => {
     const toast = useToast()
     const [loading, setLoading] = useState(true)
     const [errorMsg, setErrorMsg] = useState('')
@@ -78,6 +78,7 @@ const RainLedger = ({ lotId }) => {
             setIsModalOpen(false)
             toast.success(`Lluvia registrada (${mm.toFixed(1)} mm).`)
             await fetchRainSummary()
+            await onRainUpdate?.()
         } catch (err) {
             const msg = err?.message || 'Error al guardar el registro manual.';
             setModalError(msg);
@@ -98,6 +99,7 @@ const RainLedger = ({ lotId }) => {
             }))
             toast.info('Registro de lluvia eliminado.')
             await fetchRainSummary()
+            await onRainUpdate?.()
         } catch (err) {
             const msg = err?.message || 'Error al guardar el registro manual.';
             setModalError(msg);

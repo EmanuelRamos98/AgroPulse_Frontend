@@ -21,6 +21,7 @@ const DashboardPage = () => {
         isOfflineData,
         lastSyncedAt,
         updateLot,
+        refreshAll
     } = useDashboard(id);
 
     const [showEditModal, setShowEditModal] = useState(false);
@@ -159,7 +160,7 @@ const DashboardPage = () => {
                                             </svg>
                                             <div>
                                                 <span className="alert-banner-title">
-                                                    {alert.type || 'Alerta Agronómica'}
+                                                    {alert.title || alert.type || 'Alerta Agronómica'}
                                                 </span>
                                                 <span className="alert-banner-desc">
                                                     {alert.message}
@@ -173,7 +174,7 @@ const DashboardPage = () => {
 
                         <SprayingTimeLine sprayingWindow={sprayingWindow} />
                         <WaterBalanceChart soil={soil} dailyForecast={dailyForecast} />
-                        <RainLedger lotId={id} />
+                        <RainLedger lotId={id} onRainUpdate={refreshAll} />
                     </div>
                 )}
 

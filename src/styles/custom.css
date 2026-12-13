@@ -1295,13 +1295,13 @@ body {
 }
 
 /* =========================================================
-   SISTEMA GLOBAL DE TOASTS
+    SISTEMA GLOBAL DE TOASTS
    ========================================================= */
 .ap-toast-container {
     position: fixed;
     bottom: 1.25rem;
     right: 1.25rem;
-    z-index: 1200;
+    z-index: 99999;
     display: flex;
     flex-direction: column;
     gap: 0.65rem;

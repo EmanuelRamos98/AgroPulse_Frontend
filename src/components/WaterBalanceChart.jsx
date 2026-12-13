@@ -179,7 +179,7 @@ const WaterBalanceChart = ({ soil = {}, dailyForecast = [] }) => {
                         className={`ap-badge tabular-nums ${soil.netWaterBalanceMm >= 0 ? 'ap-badge-apto' : 'ap-badge-precaucion'
                             }`}
                     >
-                        Balance 5d:{' '}
+                        Balance pronosticado 5d:{' '}
                         {soil.netWaterBalanceMm > 0
                             ? `+${soil.netWaterBalanceMm.toFixed(1)}`
                             : soil.netWaterBalanceMm.toFixed(1)}{' '}

@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import useLots from '../hooks/useLots';
 import LotFormModal from '../components/LotFormModal';
+import { useToast } from '../context/ToasContext';
 
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -17,7 +18,7 @@ L.Icon.Default.mergeOptions({
 const LotsPage = () => {
     const navigate = useNavigate()
     const { lots, loading, error: errorMsg, createLot, deleteLot } = useLots()
-
+    const toast = useToast()
     const [showModal, setShowModal] = useState(false)
 
 
@@ -36,6 +37,7 @@ const LotsPage = () => {
 
         try {
             await deleteLot(lotId)
+            toast.info('Lote Eliminado')
         } catch (err) {
             alert(err?.message || 'Error al eliminar el lote.')
         }
@@ -43,6 +45,7 @@ const LotsPage = () => {
 
     const handleCreateLot = async (payload) => {
         const created = await createLot(payload)
+        toast.success('Lote creado correctamente')
         const newId = created?.id ?? created?.fieldLotId
         if (newId) navigate(`/lots/${newId}`)
     }
